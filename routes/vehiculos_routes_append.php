@@ -19,14 +19,23 @@ use Illuminate\Support\Facades\Route;
 | - admin: acceso completo para consultar, emitir, sincronizar y anular documentos.
 */
 
-// Módulo Ficha de Vehículo y consulta en vivo al Web Service SAP (admin, operador y supervisor)
+// Módulo Ficha de Vehículo, Cambio de Estado por Unidad SAP y consulta en vivo al Web Service SAP (admin, operador y supervisor)
 Route::middleware(['auth', 'role:admin,operator,supervisor'])->group(function () {
     Route::get('vehiculos', [VehicleController::class, 'index'])->name('vehicles.index');
     Route::post('sap/consultar', [VehicleController::class, 'consultarSap'])->name('sap.consultar');
+
+    // Cambio de Estado (autenticado con usuario/contraseña SAP por unidad policial)
+    Route::get('cambio-estado', [VehicleController::class, 'cambioEstado'])->name('vehicles.cambio-estado');
+    Route::post('cambio-estado/buscar-sap', [VehicleController::class, 'buscarEquipoCambioEstado'])->name('vehicles.cambio-estado.buscar');
+    Route::post('cambio-estado/cerrar-sap', [VehicleController::class, 'cerrarSesionSapEstado'])->name('vehicles.cambio-estado.logout-sap');
+    Route::post('cambio-estado', [VehicleController::class, 'actualizarEstado'])->name('vehicles.cambio-estado.update');
 });
 
 // Listados y detalles operativos de auditoría (solo admin y supervisor)
 Route::middleware(['auth', 'role:admin,supervisor'])->group(function () {
+
+    // Creación de Vehículo
+    Route::get('vehiculos-nuevo', [VehicleController::class, 'create'])->name('vehicles.create');
 
     // Detalle local de vehículo con historial de boletas y actas
     Route::get('vehiculos/{vehicle}', [VehicleController::class, 'show'])->name('vehicles.show');
@@ -46,6 +55,9 @@ Route::middleware(['auth', 'role:admin,supervisor'])->group(function () {
 
 // Acciones de escritura: solo admin puede sincronizar/registrar/emitir/anular
 Route::middleware(['auth', 'role:admin'])->group(function () {
+
+    // Guardar nuevo vehículo
+    Route::post('vehiculos-nuevo', [VehicleController::class, 'store'])->name('vehicles.store');
 
     // Integración SAP API: Sincronización y actualización en base de datos local
     Route::post('sap/sincronizar', [VehicleController::class, 'sincronizarSap'])->name('sap.sincronizar');

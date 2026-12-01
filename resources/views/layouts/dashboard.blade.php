@@ -410,6 +410,32 @@
             border-color: transparent;
         }
 
+        /* 4b. Cambio de Estado (Naranja / Coral Operativo) */
+        .icon-status {
+            background-color: #fff7ed;
+            color: #ea580c;
+            border: 1px solid #ffedd5;
+        }
+        .nav-link.active .icon-status {
+            background: linear-gradient(135deg, #ea580c, #f97316);
+            color: #ffffff;
+            box-shadow: 0 3px 8px rgba(234, 88, 12, 0.3);
+            border-color: transparent;
+        }
+
+        /* 4c. Creación de Vehículo (Turquesa / Teal) */
+        .icon-vehicle-create {
+            background-color: #f0fdfa;
+            color: #0d9488;
+            border: 1px solid #ccfbf1;
+        }
+        .nav-link.active .icon-vehicle-create {
+            background: linear-gradient(135deg, #0d9488, #14b8a6);
+            color: #ffffff;
+            box-shadow: 0 3px 8px rgba(13, 148, 136, 0.3);
+            border-color: transparent;
+        }
+
         /* 5. Usuarios (Cian / Azul Cielo) */
         .icon-users {
             background-color: #e0f2fe;
@@ -1040,7 +1066,7 @@
                     <div class="sidebar-heading">Operaciones</div>
 
                     <!-- 2. Ficha de Vehículo (Esmeralda / Verde) -->
-                    <a href="{{ route('vehicles.index') }}" class="nav-link {{ Route::is('vehicles.*') ? 'active' : '' }}">
+                    <a href="{{ route('vehicles.index') }}" class="nav-link {{ Route::is('vehicles.index', 'vehicles.show') ? 'active' : '' }}">
                         <div class="nav-icon-badge icon-vehicle">
                             <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M8 17l-2 2m0 0l-2-2m2 2V9a5 5 0 015-5h6a2 2 0 012 2v11m0 0l2 2m-2-2l-2 2M5 13h14" />
@@ -1049,7 +1075,27 @@
                         <span>Ficha de Vehículo</span>
                     </a>
 
+                    <!-- Cambio de Estado (Disponible para Operador de Unidad, Supervisor y Admin) -->
+                    <a href="{{ route('vehicles.cambio-estado') }}" class="nav-link {{ Route::is('vehicles.cambio-estado*') ? 'active' : '' }}">
+                        <div class="nav-icon-badge icon-status">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                            </svg>
+                        </div>
+                        <span>Cambio de Estado</span>
+                    </a>
+
                     @if(Auth::user()->hasAnyRole(['admin', 'supervisor']))
+                        <!-- Creación de Vehículo -->
+                        <a href="{{ route('vehicles.create') }}" class="nav-link {{ Route::is('vehicles.create') ? 'active' : '' }}">
+                            <div class="nav-icon-badge icon-vehicle-create">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                                </svg>
+                            </div>
+                            <span>Creación de Vehículo</span>
+                        </a>
+
                         <!-- 3. Boletas de Circulación (Ámbar / Naranja) -->
                         <a href="{{ route('boletas.index') }}" class="nav-link {{ Route::is('boletas.*') ? 'active' : '' }}">
                             <div class="nav-icon-badge icon-boleta">

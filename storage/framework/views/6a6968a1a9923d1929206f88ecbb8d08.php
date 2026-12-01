@@ -114,7 +114,7 @@
                     </span>
                 <?php endif; ?>
             </div>
-            <?php if($vehicle->numero_equipo || $vehicle->sap_codigo): ?>
+            <?php if(Auth::user()->hasRole('admin') && ($vehicle->numero_equipo || $vehicle->sap_codigo)): ?>
                 <form method="POST" action="<?php echo e(route('vehicles.actualizar-sap', $vehicle)); ?>" style="margin: 0;">
                     <?php echo csrf_field(); ?>
                     <button type="submit" class="btn-secondary" style="padding: 6px 14px; font-size: 12.5px; display: inline-flex; align-items: center; gap: 6px;" title="Actualizar datos oficiales desde el servicio de SAP PM">
@@ -143,7 +143,7 @@
 
     <!-- Acciones Operativas -->
     <?php if(auth()->guard()->check()): ?>
-        <?php if(Auth::user()->hasAnyRole(['admin', 'operador-emisor'])): ?>
+        <?php if(Auth::user()->hasRole('admin')): ?>
             <div class="action-row">
                 <a href="<?php echo e(route('boletas.create', ['vehicle_id' => $vehicle->id])); ?>" class="btn-primary">
                     <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width: 16px; height: 16px;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
