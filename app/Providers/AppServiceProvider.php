@@ -30,7 +30,7 @@ class AppServiceProvider extends ServiceProvider
             $expireMinutes = config('auth.passwords.'.config('auth.defaults.passwords').'.expire', 60);
 
             return (new MailMessage)
-                ->subject('Restablecimiento de Contraseña - Flota Vehicular')
+                ->subject('Restablecimiento de Contraseña - Gestión Flota Vehicular')
                 ->greeting('¡Hola!')
                 ->line('Está recibiendo este correo electrónico porque recibimos una solicitud de restablecimiento de contraseña para su cuenta.')
                 ->action('Restablecer Contraseña', $resetUrl)
