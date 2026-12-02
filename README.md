@@ -1,4 +1,4 @@
-# Sistema de Boletas de Circulación
+# Gestión de Flota Vehicular
 
 Aplicación Laravel 12 para administrar vehículos en MySQL local y emitir boletas, stickers QR y actas de entrega con roles, 2FA, auditoría y conservación de historial.
 
