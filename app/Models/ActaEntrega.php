@@ -14,7 +14,9 @@ class ActaEntrega extends Model
 
     protected $fillable = [
         'folio',
+        'numero_equipo',
         'vehicle_id',
+        'vehiculo_combustible_id',
         'boleta_id',
         'user_id',
         'entrega_nombre',
@@ -28,6 +30,20 @@ class ActaEntrega extends Model
         'motivo_anulacion',
         'anulada_por',
         'anulada_at',
+        'veh_marca',
+        'veh_modelo',
+        'veh_vin',
+        'veh_motor',
+        'veh_placa',
+        'veh_tipo_combustible',
+        'unidad_asignacion',
+        'tipo_instrumento',
+        'numero_instrumento',
+        'odometro_inicial',
+        'tarjeta_path',
+        'tarjeta_imagen_path',
+        'dni_imagen_path',
+        'pdf_path',
     ];
 
     protected function casts(): array
@@ -42,6 +58,11 @@ class ActaEntrega extends Model
     public function vehicle(): BelongsTo
     {
         return $this->belongsTo(Vehicle::class)->withTrashed();
+    }
+
+    public function vehiculoCombustible(): BelongsTo
+    {
+        return $this->belongsTo(VehiculoCombustible::class, 'vehiculo_combustible_id');
     }
 
     public function boleta(): BelongsTo

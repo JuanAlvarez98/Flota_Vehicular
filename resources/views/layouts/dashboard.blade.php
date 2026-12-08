@@ -5,10 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Panel de Control') - Flota Vehicular | Secretaría de Seguridad</title>
     
-    <!-- Google Fonts: Inter & Outfit -->
+    <!-- Google Fonts: Google Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    @yield('head_libs')
     
     <style>
         :root {
@@ -58,7 +59,7 @@
         }
 
         body {
-            font-family: 'Inter', sans-serif;
+            font-family: 'Google Sans', 'Inter', sans-serif;
             background-color: var(--bg-body);
             background-image: var(--bg-body-gradient);
             background-attachment: fixed;
@@ -134,7 +135,7 @@
         }
 
         .brand-title {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Google Sans', 'Inter', sans-serif;
             font-size: 17px;
             font-weight: 700;
             color: var(--text-main);
@@ -145,7 +146,7 @@
         }
 
         .brand-badge {
-            font-family: 'Inter', sans-serif;
+            font-family: 'Google Sans', 'Inter', sans-serif;
             font-size: 10.5px;
             font-weight: 700;
             padding: 2px 7px;
@@ -274,6 +275,10 @@
             flex-shrink: 0;
             box-shadow: 2px 0 10px rgba(15, 23, 42, 0.02);
             justify-content: space-between;
+            font-family: 'Inter', sans-serif !important;
+        }
+        .sidebar * {
+            font-family: 'Inter', sans-serif !important;
         }
 
         .sidebar-nav {
@@ -503,8 +508,8 @@
            ========================================================== */
         .main-content {
             flex-grow: 1;
-            padding: 32px 40px;
-            max-width: 1360px;
+            padding: 22px 26px;
+            max-width: 1600px;
             width: 100%;
             margin: 0 auto;
         }
@@ -526,7 +531,7 @@
         }
 
         .welcome-title {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Google Sans', 'Inter', sans-serif;
             font-size: 22px;
             font-weight: 700;
             color: var(--text-main);
@@ -564,7 +569,7 @@
         }
 
         .table-title, .form-title {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Google Sans', 'Inter', sans-serif;
             font-size: 16.5px;
             font-weight: 700;
             color: var(--text-main);

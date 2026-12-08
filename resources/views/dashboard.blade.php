@@ -88,7 +88,7 @@
     }
 
     .kpi-value {
-        font-family: 'Outfit', sans-serif;
+        font-family: 'Google Sans', 'Inter', sans-serif;
         font-size: 32px;
         font-weight: 700;
         color: var(--text-main);

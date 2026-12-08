@@ -2,175 +2,166 @@
 
 @section('title', 'Actas de Entrega')
 
-@section('styles')
-<style>
-    .search-panel {
-        background: #ffffff;
-        border: 1px solid var(--border-color);
-        border-radius: 14px;
-        padding: 20px;
-        box-shadow: var(--shadow-sm);
-        margin-top: 20px;
-    }
-    .search-bar {
-        display: flex;
-        gap: 12px;
-        align-items: center;
-        flex-wrap: wrap;
-    }
-    .search-input-wrap {
-        position: relative;
-        flex-grow: 1;
-        min-width: 260px;
-    }
-    .search-input-wrap svg {
-        position: absolute;
-        left: 14px;
-        top: 50%;
-        transform: translateY(-50%);
-        width: 18px;
-        height: 18px;
-        color: var(--text-muted);
-        pointer-events: none;
-    }
-    .search-bar input {
-        width: 100%;
-        padding: 10px 14px 10px 42px;
-        border: 1.5px solid #cbd5e1;
-        border-radius: 9px;
-        font-size: 14px;
-        outline: none;
-        transition: all 0.2s ease;
-        background-color: #f8fafc;
-    }
-    .search-bar input:focus {
-        border-color: var(--primary-hover);
-        background-color: #ffffff;
-        box-shadow: 0 0 0 3.5px rgba(37, 99, 235, 0.15);
-    }
-    .placa-pill {
-        font-family: monospace;
-        font-size: 13px;
-        font-weight: 700;
-        background-color: #eff6ff;
-        color: #1e3a8a;
-        padding: 3px 8px;
-        border-radius: 5px;
-        border: 1px solid #bfdbfe;
-        display: inline-block;
-    }
-</style>
+@section('head_libs')
+    @include('actas.partials._assets_head')
 @endsection
 
 @section('content')
-    <!-- Cabecera -->
-    <section class="welcome-section">
+    <!-- Cabecera moderna -->
+    <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-4 mb-3 flex flex-wrap items-center justify-between gap-3">
         <div>
-            <h2 class="welcome-title">Actas de Entrega</h2>
-            <p class="welcome-subtitle">Registro y entrega formal de vehículos con notificación digital automatizada por correo.</p>
+            <h2 class="text-xl font-bold text-slate-900 m-0">Actas de Entrega de Combustible</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1 mb-0">
+                Comprobantes de entrega de instrumentos de abastecimiento generados automáticamente en PDF.
+            </p>
         </div>
-        @auth
-            @if(Auth::user()->hasRole('admin'))
-                <a href="{{ route('actas.create') }}" class="btn-primary">
-                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width: 16px; height: 16px;">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
-                    </svg>
-                    <span>Registrar Acta</span>
-                </a>
-            @endif
-        @endauth
-    </section>
 
-    @if (session('status'))
-        <div class="alert alert-success">
-            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width: 20px; height: 20px; flex-shrink: 0;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-            <span>{{ session('status') }}</span>
+        <div class="flex items-center gap-2.5 flex-wrap">
+            @auth
+                @if(Auth::user()->hasRole('admin'))
+                    <button type="button" data-bs-toggle="modal" data-bs-target="#modalCargarExcelIndex"
+                        class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+                        </svg>
+                        <span>Padrón Excel: {{ number_format($totalVehiculosExcel) }}</span>
+                    </button>
+
+                    <a href="{{ route('actas.create') }}"
+                        class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-blue-900 text-white hover:bg-blue-800 transition shadow-xs no-underline">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                        </svg>
+                        <span>Nueva Acta</span>
+                    </a>
+                @else
+                    <span class="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                        Padrón Excel: {{ number_format($totalVehiculosExcel) }} vehículos
+                    </span>
+                @endif
+            @endauth
         </div>
-    @endif
+    </div>
 
-    <!-- Buscador -->
-    <div class="search-panel">
-        <form method="GET" action="{{ route('actas.index') }}" class="search-bar">
-            <div class="search-input-wrap">
-                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <!-- Buscador y filtro por unidad -->
+    <div class="bg-white border border-slate-200 rounded-xl shadow-sm p-2.5 mb-3">
+        <form method="GET" action="{{ route('actas.index') }}" class="flex flex-wrap items-center gap-2">
+            <div class="relative flex-1 min-w-[220px]">
+                <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                 </svg>
-                <input type="text" name="q" value="{{ $query }}" placeholder="Buscar por folio, placa, nombre o correo de quien recibe...">
+                <input type="text" name="q" value="{{ $query }}"
+                    placeholder="Buscar por documento, equipo, placa, tarjeta o receptor..."
+                    class="w-full pl-9 pr-3 py-1.5 text-sm border border-slate-300 rounded-lg bg-slate-50 focus:bg-white focus:border-blue-600 focus:outline-none">
             </div>
-            <button type="submit" class="btn-primary">Buscar</button>
-            @if(!empty($query))
-                <a href="{{ route('actas.index') }}" class="btn-secondary">Limpiar</a>
+            <div class="min-w-[210px] sm:w-64">
+                <select name="unidad" onchange="this.form.submit()"
+                    class="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg bg-slate-50 focus:bg-white focus:border-blue-600 focus:outline-none">
+                    <option value="">Todas las unidades</option>
+                    @foreach($unidades as $itemUnidad)
+                        <option value="{{ $itemUnidad }}" @selected($unidad === $itemUnidad)>{{ $itemUnidad }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <button type="submit" class="px-4 py-1.5 rounded-lg text-sm font-semibold bg-blue-900 text-white hover:bg-blue-800 transition border-0 cursor-pointer">
+                Buscar
+            </button>
+            @if(!empty($query) || !empty($unidad))
+                <a href="{{ route('actas.index') }}" class="px-3 py-1.5 rounded-lg text-sm font-semibold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition no-underline">
+                    Limpiar
+                </a>
             @endif
         </form>
     </div>
 
-    <!-- Resultados -->
-    <div class="table-card">
-        <div class="table-header">
-            <span class="table-title">Actas Registradas en el Sistema</span>
-            <span style="font-size: 13px; color: var(--text-muted);">Total: {{ $actas->total() }} registros</span>
+    <!-- Tabla de Comprobantes -->
+    <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+        <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+            <span class="text-sm font-bold text-slate-800">Comprobantes Generados</span>
+            <span class="text-xs font-semibold text-slate-500 bg-white px-2.5 py-1 rounded-full border border-slate-200">
+                Total: {{ number_format($actas->total()) }} registros
+            </span>
         </div>
-        <div class="table-responsive">
-            <table>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
                 <thead>
-                    <tr>
-                        <th style="width: 15%;">Folio</th>
-                        <th style="width: 25%;">Vehículo</th>
-                        <th style="width: 28%;">Recibe (Titular / Conductor)</th>
-                        <th style="width: 14%;">Fecha Entrega</th>
-                        <th style="width: 18%; text-align: right;">Acciones</th>
+                    <tr class="bg-slate-50/70 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                        <th class="px-4 py-3">No. Documento</th>
+                        <th class="px-4 py-3">Equipo / Vehículo</th>
+                        <th class="px-4 py-3">Instrumento</th>
+                        <th class="px-4 py-3">Receptor</th>
+                        <th class="px-4 py-3 text-right">Acciones</th>
                     </tr>
                 </thead>
-                <tbody>
+                <tbody class="divide-y divide-slate-100 text-sm">
                     @forelse($actas as $acta)
-                        <tr>
-                            <td>
-                                <strong style="color: #7c3aed; font-size: 14px;">{{ $acta->folio }}</strong>
-                            </td>
-                            <td>
-                                <div style="display: flex; align-items: center; gap: 8px;">
-                                    <span class="placa-pill">{{ $acta->vehicle->placa }}</span>
-                                    <span style="font-size: 13px; color: var(--text-main); font-weight: 600;">
-                                        {{ $acta->vehicle->marca }} {{ $acta->vehicle->modelo }}
-                                    </span>
+                        @php
+                            $placa = $acta->veh_placa ?: ($acta->vehicle->placa ?? 'S/P');
+                            $marca = $acta->veh_marca ?: ($acta->vehicle->marca ?? '');
+                            $modelo = $acta->veh_modelo ?: ($acta->vehicle->modelo ?? '');
+                        @endphp
+                        <tr class="hover:bg-blue-50/30 transition">
+                            <td class="px-4 py-3">
+                                <div class="font-mono font-bold text-blue-900 text-xs">{{ $acta->folio }}</div>
+                                <div class="text-[11.5px] text-slate-500 mt-0.5 flex items-center gap-1.5">
+                                    <span>{{ $acta->fecha_entrega?->format('d/m/Y') }}</span>
+                                    @if($acta->estado === 'anulada')
+                                        <span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-bold">ANULADA</span>
+                                    @endif
                                 </div>
                             </td>
-                            <td>
-                                <span style="font-weight: 600; color: var(--text-main); display: block;">{{ $acta->recibe_nombre }}</span>
-                                @if($acta->recibe_email)
-                                    <div style="font-size: 12px; color: #0284c7; display: flex; align-items: center; gap: 4px; margin-top: 2px;">
-                                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width: 13px; height: 13px;">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                                        </svg>
-                                        <span>{{ $acta->recibe_email }}</span>
-                                        @if($acta->enviado_email_at)
-                                            <span style="color: #059669; font-size: 10.5px; font-weight: 700; background: #ecfdf5; padding: 1px 5px; border-radius: 4px; margin-left: 2px;">✓ Enviado</span>
-                                        @endif
-                                    </div>
+                            <td class="px-4 py-3">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <span class="font-mono text-xs font-bold px-2 py-0.5 rounded-md bg-blue-50 text-blue-900 border border-blue-200">{{ $placa }}</span>
+                                    @if($acta->numero_equipo)
+                                        <span class="text-xs font-semibold text-slate-600">Eq. {{ $acta->numero_equipo }}</span>
+                                    @endif
+                                </div>
+                                <div class="text-xs text-slate-700 mt-1">
+                                    {{ trim($marca . ' ' . $modelo) }}
+                                    @if($acta->unidad_asignacion)
+                                        <span class="text-slate-400">· {{ $acta->unidad_asignacion }}</span>
+                                    @endif
+                                </div>
+                            </td>
+                            <td class="px-4 py-3">
+                                <div class="font-mono text-xs font-semibold text-slate-900">{{ $acta->numero_instrumento ?: '—' }}</div>
+                                @if($acta->tipo_instrumento)
+                                    <div class="text-[11px] text-slate-400">{{ $acta->tipo_instrumento }}</div>
                                 @endif
+                            </td>
+                            <td class="px-4 py-3">
+                                <div class="font-semibold text-slate-900 text-xs">{{ $acta->recibe_nombre }}</div>
                                 @if($acta->recibe_identidad)
-                                    <span style="font-size: 11.5px; color: var(--text-muted); display: block;">ID: {{ $acta->recibe_identidad }}</span>
+                                    <div class="text-[11.5px] text-slate-500 font-mono">DNI: {{ $acta->recibe_identidad }}</div>
                                 @endif
                             </td>
-                            <td>
-                                <span style="color: var(--text-secondary); font-size: 13px;">{{ $acta->fecha_entrega->format('d/m/Y') }}</span>
-                            </td>
-                            <td style="text-align: right;">
-                                <a href="{{ route('actas.show', $acta) }}" class="btn-secondary" style="padding: 6px 14px; font-size: 12.5px;">
-                                    Ver / Imprimir →
-                                </a>
+                            <td class="px-4 py-3 text-right whitespace-nowrap">
+                                <div class="inline-flex items-center gap-1.5">
+                                    <button type="button"
+                                        class="btn-vista-rapida px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition cursor-pointer"
+                                        data-folio="{{ $acta->folio }}"
+                                        data-pdf-url="{{ route('actas.pdf', $acta) }}"
+                                        data-download-url="{{ route('actas.pdf', ['acta' => $acta, 'download' => 1]) }}">
+                                        Vista rápida
+                                    </button>
+                                    <a href="{{ route('actas.show', $acta) }}"
+                                        class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition no-underline">
+                                        Detalle
+                                    </a>
+                                    <a href="{{ route('actas.pdf', ['acta' => $acta, 'download' => 1]) }}"
+                                        class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-900 text-white hover:bg-blue-800 transition no-underline">
+                                        PDF
+                                    </a>
+                                </div>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" style="text-align: center; padding: 48px; color: var(--text-muted);">
-                                <div style="display: flex; flex-direction: column; align-items: center; gap: 8px;">
-                                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width: 36px; height: 36px; color: #94a3b8;">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                                    </svg>
-                                    <span style="font-weight: 600; color: var(--text-main);">No hay actas registradas</span>
-                                    <span style="font-size: 13px;">No se encontraron actas con el criterio de búsqueda.</span>
-                                </div>
+                            <td colspan="5" class="px-6 py-12 text-center">
+                                <div class="text-sm font-semibold text-slate-700">No hay actas registradas</div>
+                                <div class="text-xs text-slate-500 mt-1">Cree una nueva acta cargando su Excel de vehículos, la tarjeta y el DNI.</div>
                             </td>
                         </tr>
                     @endforelse
@@ -179,10 +170,87 @@
         </div>
     </div>
 
-    <div style="margin-top: 24px;">
+    <div class="mt-5">
         {{ $actas->links() }}
     </div>
+
+    <!-- MODAL (Bootstrap 5.3): VISTA RÁPIDA DE PDF -->
+    <div class="modal fade" id="modalVistaPdf" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title text-base font-bold text-slate-900 font-mono m-0" id="modalVistaPdfTitulo">Comprobante PDF</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body p-0 bg-slate-700">
+                    <iframe id="modalVistaPdfFrame" src="" class="w-full h-[75vh] border-0 block" title="Vista rápida PDF"></iframe>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 cursor-pointer" data-bs-dismiss="modal">Cerrar</button>
+                    <a id="modalVistaPdfDownload" href="#" class="px-4 py-2 rounded-xl text-xs font-semibold bg-blue-900 text-white hover:bg-blue-800 no-underline">
+                        Descargar PDF
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @auth
+        @if(Auth::user()->hasRole('admin'))
+            <!-- MODAL (Bootstrap 5.3): CARGAR EXCEL DESDE EL LISTADO -->
+            <div class="modal fade" id="modalCargarExcelIndex" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <div>
+                                <h5 class="modal-title text-base font-bold text-slate-900 m-0">Actualizar Padrón de Vehículos (Excel)</h5>
+                                <p class="text-xs text-slate-500 mb-0 mt-0.5">Actualmente hay {{ number_format($totalVehiculosExcel) }} vehículos cargados.</p>
+                            </div>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                        </div>
+                        <form method="POST" action="{{ route('actas.importar-excel') }}" enctype="multipart/form-data">
+                            @csrf
+                            <div class="modal-body p-4 space-y-3">
+                                <div class="p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-900">
+                                    <strong>Columnas:</strong> Equipo, Marca, Modelo, VIN, Motor, Registro / Placa, Tipo Combustible, Unidad, Odómetro Inicial.
+                                </div>
+                                <input type="file" name="excel" accept=".xlsx" required
+                                    class="w-full p-2 text-sm border border-slate-300 rounded-xl bg-white">
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 cursor-pointer" data-bs-dismiss="modal">Cancelar</button>
+                                <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-blue-900 text-white hover:bg-blue-800 border-0 cursor-pointer">Importar Excel</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        @endif
+    @endauth
 @endsection
 
+@section('scripts')
+@include('actas.partials._assets_scripts')
+<script>
+(function () {
+    const modalEl = document.getElementById('modalVistaPdf');
+    const modal = new bootstrap.Modal(modalEl);
+    const frame = document.getElementById('modalVistaPdfFrame');
+    const titulo = document.getElementById('modalVistaPdfTitulo');
+    const btnDownload = document.getElementById('modalVistaPdfDownload');
 
+    document.querySelectorAll('.btn-vista-rapida').forEach(btn => {
+        btn.addEventListener('click', () => {
+            titulo.textContent = btn.dataset.folio;
+            frame.src = btn.dataset.pdfUrl;
+            btnDownload.href = btn.dataset.downloadUrl;
+            modal.show();
+        });
+    });
 
+    modalEl.addEventListener('hidden.bs.modal', () => {
+        frame.src = '';
+    });
+})();
+</script>
+@endsection

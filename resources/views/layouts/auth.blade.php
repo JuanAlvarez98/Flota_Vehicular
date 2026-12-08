@@ -5,11 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Acceso al Sistema') - Flota Vehicular</title>
     
-    <!-- Google Fonts: Inter -->
+    <!-- Google Fonts: Google Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <style>
         :root {
@@ -33,7 +32,7 @@
         }
 
         body {
-            font-family: 'Poppins', sans-serif;
+            font-family: 'Google Sans', 'Inter', sans-serif;
              background-image:
                 linear-gradient(rgba(15, 23, 42, 0.42), rgba(15, 23, 42, 0.56)),
                 url('{{ asset('images/fondo-patrullas.png') }}');

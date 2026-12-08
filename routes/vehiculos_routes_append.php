@@ -48,8 +48,12 @@ Route::middleware(['auth', 'role:admin,supervisor'])->group(function () {
     Route::get('stickers', [StickerController::class, 'index'])->name('stickers.index');
     Route::get('stickers/{sticker}', [StickerController::class, 'show'])->name('stickers.show');
 
-    // Actas de Entrega (listado + detalle/impresión)
+    // Actas de Entrega (listado + detalle + PDF + imágenes)
     Route::get('actas-entrega', [ActaEntregaController::class, 'index'])->name('actas.index');
+    Route::get('actas-entrega/{acta}/pdf', [ActaEntregaController::class, 'pdf'])->name('actas.pdf');
+    Route::get('actas-entrega/{acta}/imagen/{tipo}', [ActaEntregaController::class, 'imagen'])
+        ->whereIn('tipo', ['tarjeta', 'dni'])
+        ->name('actas.imagen');
     Route::get('actas-entrega/{acta}', [ActaEntregaController::class, 'show'])->name('actas.show');
 });
 
@@ -73,8 +77,11 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::post('stickers', [StickerController::class, 'store'])->name('stickers.store');
     Route::delete('stickers/{sticker}', [StickerController::class, 'destroy'])->name('stickers.destroy');
 
-    // Registro y entrega por correo de actas de entrega
+    // Módulo Actas de Entrega (carga Excel, análisis tarjeta/DNI y generación automática de PDF)
     Route::get('actas-entrega-nueva', [ActaEntregaController::class, 'create'])->name('actas.create');
+    Route::post('actas-entrega/importar-excel', [ActaEntregaController::class, 'importarExcel'])->name('actas.importar-excel');
+    Route::get('actas-entrega/buscar-vehiculo', [ActaEntregaController::class, 'buscarVehiculo'])->name('actas.buscar-vehiculo');
+    Route::post('actas-entrega/analizar-tarjeta', [ActaEntregaController::class, 'analizarTarjeta'])->name('actas.analizar-tarjeta');
     Route::post('actas-entrega', [ActaEntregaController::class, 'store'])->name('actas.store');
     Route::post('actas-entrega/{acta}/enviar-correo', [ActaEntregaController::class, 'sendEmail'])->name('actas.send-email');
     Route::delete('actas-entrega/{acta}', [ActaEntregaController::class, 'destroy'])->name('actas.destroy');
